@@ -1,0 +1,77 @@
+<div class="card" id="tool-area">
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-buyer" onclick="switchTab('buyer')">我是買家（輸入代碼）</button>
+    <button class="tab-btn" id="tab-seller" onclick="switchTab('seller')">我是賣家（生成代碼）</button>
+  </div>
+
+  <!-- 買家模式 -->
+  <div class="tab-content active" id="content-buyer">
+    <div class="form-group">
+      <label for="buyer-code-input">請貼上賣家提供的查詢代碼：</label>
+      <input type="text" id="buyer-code-input" placeholder="例如：SHP-dS9teXNob3A" autocomplete="off">
+      <p class="helper-text">提示：支援直接貼上包含【】或前後空白的代碼，系統會自動幫您過濾。</p>
+    </div>
+    <button class="btn-primary" onclick="handleBuyerRedirect()">立即查詢並前往賣場</button>
+    <div class="alert alert-error" id="buyer-error"></div>
+    <div class="alert alert-success" id="buyer-success"></div>
+  </div>
+
+  <!-- 賣家模式 -->
+  <div class="tab-content" id="content-seller">
+    <div class="form-group">
+      <label for="seller-url-input">貼上您的旋轉拍賣賣場網址或帳號：</label>
+      <input type="text" id="seller-url-input" placeholder="例如：[https://tw.carousell.com/u/你的帳號/](https://tw.carousell.com/u/你的帳號/) 或直接輸入帳號" autocomplete="off">
+      <p class="helper-text">安全規範：為保護買賣雙方安全，系統僅支援轉換旋轉拍賣（Carousell）官方網域連結。</p>
+    </div>
+    <button class="btn-primary" onclick="handleSellerGenerate()">一鍵生成加密代碼</button>
+    <div class="alert alert-error" id="seller-error"></div>
+
+    <div class="result-box" id="seller-result">
+      <div>您的專屬查詢代碼（永久有效）：</div>
+      <div class="code-display" id="generated-code"></div>
+      <button class="btn-secondary" onclick="copyText('code')">僅複製代碼</button>
+      <button class="btn-secondary" onclick="copyText('script')" style="background-color: #ee4d2d;">一鍵複製完整引導話術</button>
+      <div class="script-preview" id="generated-script"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 三步驟教學區 -->
+<section class="section-box" id="guide-area">
+  <h2>三步驟跨平台導購教學</h2>
+  <img src="guide.jpg" alt="蝦皮好幫手三步驟跨平台導購教學示意圖" class="guide-img" onerror="this.style.display='none'">
+  <div class="steps-grid">
+    <div class="step-item">
+      <span class="step-badge">步驟 1｜賣家設定</span>
+      <h3>生成專屬查詢代碼</h3>
+      <p>賣家切換至上方「我是賣家」分頁，貼上旋轉拍賣賣場網址或帳號，系統立即產生純英數代碼。</p>
+    </div>
+    <div class="step-item">
+      <span class="step-badge">步驟 2｜分享代碼</span>
+      <h3>提供代碼給買家</h3>
+      <p>將生成的代碼與引導話術貼在賣場簡介、商品圖片說明或聊聊自動回覆中，避免直接貼網址被系統過濾。</p>
+    </div>
+    <div class="step-item">
+      <span class="step-badge">步驟 3｜買家跳轉</span>
+      <h3>搜尋蝦皮好幫手</h3>
+      <p>買家上網搜尋「蝦皮好幫手」，在首頁貼上代碼後即可自動跳轉至賣家的旋轉拍賣賣場直接私聊。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 常見問題與聲明 -->
+<section class="section-box">
+  <h2>常見問題與安全說明</h2>
+  <div class="faq-item">
+    <h4>為什麼要將賣場網址轉成查詢代碼？</h4>
+    <p>純英數查詢代碼沒有外部網域特徵，方便買家在手機上快速複製與查詢，也能避免賣場連結在聊天視窗中被自動隱藏或截斷。</p>
+  </div>
+  <div class="faq-item">
+    <h4>生成的代碼會過期或失效嗎？</h4>
+    <p>不會。本工具採用純前端無狀態編碼技術，代碼本身即包含目標賣場路徑資訊，無需依賴後端資料庫，永久有效且零個資留存風險。</p>
+  </div>
+  <div class="faq-item">
+    <h4>如何確保跳轉網站的安全性？</h4>
+    <p>系統在解碼與跳轉前皆會執行嚴格的白名單網域檢查，確保所有代碼最終只會導向旋轉拍賣官方網域（tw.carousell.com），杜絕惡意釣魚連結。</p>
+  </div>
+</section>
