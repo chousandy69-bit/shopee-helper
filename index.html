@@ -1,76 +1,227 @@
-<div class="card" id="tool-area">
-  <div class="tabs">
-    <button class="tab-btn active" id="tab-buyer" onclick="switchTab('buyer')">我是買家（輸入代碼）</button>
-    <button class="tab-btn" id="tab-seller" onclick="switchTab('seller')">我是賣家（生成代碼）</button>
-  </div>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>蝦皮好幫手｜旋轉拍賣賣場代碼轉換工具</title>
+  <style>
+    :root {
+      --primary: #ee4d2d;
+      --primary-hover: #d73211;
+      --secondary: #2673dd;
+      --secondary-hover: #1b5ec0;
+      --bg-color: #f5f5f5;
+      --card-bg: #ffffff;
+      --text-main: #222222;
+      --text-muted: #666666;
+      --border-color: #e5e5e5;
+      --success-bg: #edf9f0;
+      --success-text: #1e7e34;
+      --error-bg: #fff1f0;
+      --error-text: #cf1322;
+    }
 
-  <!-- 買家模式 -->
-  <div class="tab-content active" id="content-buyer">
-    <div class="form-group">
-      <label for="buyer-code-input">請貼上賣家提供的查詢代碼：</label>
-      <input type="text" id="buyer-code-input" placeholder="例如：SHP-dS9teXNob3A" autocomplete="off">
-      <p class="helper-text">提示：支援直接貼上包含【】或前後空白的代碼，系統會自動幫您過濾。</p>
-    </div>
-    <button class="btn-primary" onclick="handleBuyerRedirect()">立即查詢並前往賣場</button>
-    <div class="alert alert-error" id="buyer-error"></div>
-    <div class="alert alert-success" id="buyer-success"></div>
-  </div>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
 
-  <!-- 賣家模式 -->
-  <div class="tab-content" id="content-seller">
-    <div class="form-group">
-      <label for="seller-url-input">貼上您的旋轉拍賣賣場網址或帳號：</label>
-      <input type="text" id="seller-url-input" placeholder="例如：[https://tw.carousell.com/u/你的帳號/](https://tw.carousell.com/u/你的帳號/) 或直接輸入帳號" autocomplete="off">
-      <p class="helper-text">安全規範：為保護買賣雙方安全，系統僅支援轉換旋轉拍賣（Carousell）官方網域連結。</p>
-    </div>
-    <button class="btn-primary" onclick="handleSellerGenerate()">一鍵生成加密代碼</button>
-    <div class="alert alert-error" id="seller-error"></div>
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 20px 16px 60px;
+    }
 
-    <div class="result-box" id="seller-result">
-      <div>您的專屬查詢代碼（永久有效）：</div>
-      <div class="code-display" id="generated-code"></div>
-      <button class="btn-secondary" onclick="copyText('code')">僅複製代碼</button>
-      <button class="btn-secondary" onclick="copyText('script')" style="background-color: #ee4d2d;">一鍵複製完整引導話術</button>
-      <div class="script-preview" id="generated-script"></div>
-    </div>
-  </div>
-</div>
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
 
-<!-- 三步驟教學區 -->
-<section class="section-box" id="guide-area">
-  <h2>三步驟跨平台導購教學</h2>
-  <div class="steps-grid">
-    <div class="step-item">
-      <span class="step-badge">步驟 1｜賣家設定</span>
-      <h3>生成專屬查詢代碼</h3>
-      <p>賣家切換至上方「我是賣家」分頁，貼上旋轉拍賣賣場網址或帳號，系統立即產生純英數代碼。</p>
-    </div>
-    <div class="step-item">
-      <span class="step-badge">步驟 2｜分享代碼</span>
-      <h3>提供代碼給買家</h3>
-      <p>將生成的代碼與引導話術貼在賣場簡介、商品圖片說明或聊聊自動回覆中，避免直接貼網址被系統過濾。</p>
-    </div>
-    <div class="step-item">
-      <span class="step-badge">步驟 3｜買家跳轉</span>
-      <h3>搜尋蝦皮好幫手</h3>
-      <p>買家上網搜尋「蝦皮好幫手」，在首頁貼上代碼後即可自動跳轉至賣家的旋轉拍賣賣場直接私聊。</p>
-    </div>
-  </div>
-</section>
+    /* 頁首標題 */
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
 
-<!-- 常見問題與聲明 -->
-<section class="section-box">
-  <h2>常見問題與安全說明</h2>
-  <div class="faq-item">
-    <h4>為什麼要將賣場網址轉成查詢代碼？</h4>
-    <p>純英數查詢代碼沒有外部網域特徵，方便買家在手機上快速複製與查詢，也能避免賣場連結在聊天視窗中被自動隱藏或截斷。</p>
-  </div>
-  <div class="faq-item">
-    <h4>生成的代碼會過期或失效嗎？</h4>
-    <p>不會。本工具採用純前端無狀態編碼技術，代碼本身即包含目標賣場路徑資訊，無需依賴後端資料庫，永久有效且零個資留存風險。</p>
-  </div>
-  <div class="faq-item">
-    <h4>如何確保跳轉網站的安全性？</h4>
-    <p>系統在解碼與跳轉前皆會執行嚴格的白名單網域檢查，確保所有代碼最終只會導向旋轉拍賣官方網域（tw.carousell.com），杜絕惡意釣魚連結。</p>
-  </div>
-</section>
+    header h1 {
+      font-size: 1.8rem;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* 主要卡片與分頁 */
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border-color);
+      background: #fafafa;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 16px;
+      border: none;
+      background: transparent;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border-bottom: 3px solid transparent;
+    }
+
+    .tab-btn:hover {
+      background: #f0f0f0;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      background: var(--card-bg);
+      border-bottom-color: var(--primary);
+    }
+
+    .tab-content {
+      display: none;
+      padding: 28px 24px;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* 表單元素 */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    .form-group input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1rem;
+      border: 1.5px solid #d9d9d9;
+      border-radius: 8px;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .helper-text {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* 按鈕樣式 */
+    .btn-primary, .btn-secondary {
+      display: inline-block;
+      padding: 12px 20px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--secondary);
+      font-size: 0.9rem;
+      padding: 10px 16px;
+      margin-right: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-secondary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-primary:active, .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    /* 提示訊息 */
+    .alert {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    .alert-error {
+      background-color: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid #ffccc7;
+    }
+
+    .alert-success {
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid #b7eb8f;
+    }
+
+    /* 賣家結果區 */
+    .result-box {
+      display: none;
+      margin-top: 24px;
+      padding: 20px;
+      background-color: #fafafa;
+      border: 1px dashed #ccc;
+      border-radius: 8px;
+    }
+
+    .code-display {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 1.35rem;
+      font-weight: bold;
+      color: var(--primary);
+      background: #fff;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      text-align: center;
+      word-break: break-all;
+      letter-spacing: 0.5px;
+    }
+
+    .script-preview {
+      margin-top: 16px;
+      padding: 14px;
+      background: #fff;
+      border-left
