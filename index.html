@@ -224,4 +224,364 @@
       margin-top: 16px;
       padding: 14px;
       background: #fff;
-      border-left
+      border-left: 4px solid var(--primary);
+      border-radius: 4px;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      color: #444;
+    }
+
+    /* 教學與 FAQ 區塊 */
+    .section-box {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .section-box h2 {
+      font-size: 1.25rem;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--bg-color);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .step-item {
+      background: #fafafa;
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .step-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: #fff0ec;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+
+    .step-item h3 {
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .step-item p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .faq-item {
+      margin-bottom: 16px;
+    }
+
+    .faq-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .faq-item h4 {
+      font-size: 1rem;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    .faq-item p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: #999;
+      margin-top: 32px;
+    }
+
+    /* 手機版響應式設計 */
+    @media (max-width: 640px) {
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+      .tab-btn {
+        font-size: 0.92rem;
+        padding: 14px 8px;
+      }
+      .btn-secondary {
+        width: 100%;
+        margin-right: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>蝦皮好幫手</h1>
+    <p>純前端安全代碼轉換｜一鍵安全導向旋轉拍賣賣場</p>
+  </header>
+
+  <div class="card" id="tool-area">
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-buyer" onclick="switchTab('buyer')">我是買家（輸入代碼）</button>
+      <button class="tab-btn" id="tab-seller" onclick="switchTab('seller')">我是賣家（生成代碼）</button>
+    </div>
+
+    <!-- 買家模式 -->
+    <div class="tab-content active" id="content-buyer">
+      <div class="form-group">
+        <label for="buyer-code-input">請貼上賣家提供的查詢代碼：</label>
+        <input type="text" id="buyer-code-input" placeholder="例如：SHP-dS9teXNob3A" autocomplete="off">
+        <p class="helper-text">提示：支援直接貼上包含【】或前後空白的代碼，系統會自動幫您過濾。</p>
+      </div>
+      <button class="btn-primary" onclick="handleBuyerRedirect()">立即查詢並前往賣場</button>
+      <div class="alert alert-error" id="buyer-error"></div>
+      <div class="alert alert-success" id="buyer-success"></div>
+    </div>
+
+    <!-- 賣家模式 -->
+    <div class="tab-content" id="content-seller">
+      <div class="form-group">
+        <label for="seller-url-input">貼上您的旋轉拍賣賣場網址或帳號：</label>
+        <input type="text" id="seller-url-input" placeholder="例如：https://tw.carousell.com/u/你的帳號/ 或直接輸入帳號" autocomplete="off">
+        <p class="helper-text">安全規範：為保護買賣雙方安全，系統僅支援轉換旋轉拍賣（Carousell）官方網域連結。</p>
+      </div>
+      <button class="btn-primary" onclick="handleSellerGenerate()">一鍵生成加密代碼</button>
+      <div class="alert alert-error" id="seller-error"></div>
+
+      <div class="result-box" id="seller-result">
+        <div>您的專屬查詢代碼（永久有效）：</div>
+        <div class="code-display" id="generated-code"></div>
+        <button class="btn-secondary" onclick="copyText('code', this)">僅複製代碼</button>
+        <button class="btn-secondary" onclick="copyText('script', this)" style="background-color: #ee4d2d;">一鍵複製完整引導話術</button>
+        <div class="script-preview" id="generated-script"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 三步驟教學區 -->
+  <section class="section-box" id="guide-area">
+    <h2>三步驟跨平台導購教學</h2>
+    <div class="steps-grid">
+      <div class="step-item">
+        <span class="step-badge">步驟 1｜賣家設定</span>
+        <h3>生成專屬查詢代碼</h3>
+        <p>賣家切換至上方「我是賣家」分頁，貼上旋轉拍賣賣場網址或帳號，系統立即產生純英數代碼。</p>
+      </div>
+      <div class="step-item">
+        <span class="step-badge">步驟 2｜分享代碼</span>
+        <h3>提供代碼給買家</h3>
+        <p>將生成的代碼與引導話術貼在賣場簡介、商品圖片說明或聊聊自動回覆中，避免直接貼網址被系統過濾。</p>
+      </div>
+      <div class="step-item">
+        <span class="step-badge">步驟 3｜買家跳轉</span>
+        <h3>搜尋蝦皮好幫手</h3>
+        <p>買家上網搜尋「蝦皮好幫手」，在首頁貼上代碼後即可自動跳轉至賣家的旋轉拍賣賣場直接私聊。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 常見問題與聲明 -->
+  <section class="section-box">
+    <h2>常見問題與安全說明</h2>
+    <div class="faq-item">
+      <h4>為什麼要將賣場網址轉成查詢代碼？</h4>
+      <p>純英數查詢代碼沒有外部網域特徵，方便買家在手機上快速複製與查詢，也能避免賣場連結在聊天視窗中被自動隱藏或截斷。</p>
+    </div>
+    <div class="faq-item">
+      <h4>生成的代碼會過期或失效嗎？</h4>
+      <p>不會。本工具採用純前端無狀態編碼技術，代碼本身即包含目標賣場路徑資訊，無需依賴後端資料庫，永久有效且零個資留存風險。</p>
+    </div>
+    <div class="faq-item">
+      <h4>如何確保跳轉網站的安全性？</h4>
+      <p>系統在解碼與跳轉前皆會執行嚴格的白名單網域檢查，確保所有代碼最終只會導向旋轉拍賣官方網域（tw.carousell.com），杜絕惡意釣魚連結。</p>
+    </div>
+  </section>
+
+  <footer>
+    本工具僅提供純前端字串編碼與公開賣場導向服務，不儲存任何個人資料。
+  </footer>
+</div>
+
+<script>
+  const ALLOWED_ORIGIN = 'https://tw.carousell.com';
+  const CODE_PREFIX = 'SHP-';
+
+  // 切換買家 / 賣家分頁
+  function switchTab(role) {
+    document.getElementById('tab-buyer').classList.toggle('active', role === 'buyer');
+    document.getElementById('tab-seller').classList.toggle('active', role === 'seller');
+    document.getElementById('content-buyer').classList.toggle('active', role === 'buyer');
+    document.getElementById('content-seller').classList.toggle('active', role === 'seller');
+    clearAlerts();
+  }
+
+  function clearAlerts() {
+    document.querySelectorAll('.alert').forEach(el => {
+      el.style.display = 'none';
+      el.textContent = '';
+    });
+  }
+
+  function showAlert(id, message) {
+    const el = document.getElementById(id);
+    el.innerHTML = message;
+    el.style.display = 'block';
+  }
+
+  // Base64URL 編碼（移除 = 並替換 + / 以避免被系統截斷，支援中文）
+  function encodeBase64Url(str) {
+    const bytes = new TextEncoder().encode(str);
+    let binary = '';
+    bytes.forEach(b => binary += String.fromCharCode(b));
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  // Base64URL 解碼
+  function decodeBase64Url(b64url) {
+    let b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    const binary = atob(b64);
+    const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+
+  // 賣家：驗證輸入並生成代碼
+  function handleSellerGenerate() {
+    clearAlerts();
+    const rawInput = document.getElementById('seller-url-input').value.trim();
+    const resultBox = document.getElementById('seller-result');
+    resultBox.style.display = 'none';
+
+    if (!rawInput) {
+      showAlert('seller-error', '請先輸入您的旋轉拍賣賣場網址或帳號！');
+      return;
+    }
+
+    let path = '';
+
+    // 判斷是否為網址
+    if (/^https?:\/\//i.test(rawInput) || rawInput.includes('carousell.com')) {
+      try {
+        const urlStr = /^https?:\/\//i.test(rawInput) ? rawInput : 'https://' + rawInput;
+        const parsed = new URL(urlStr);
+        if (parsed.hostname !== 'tw.carousell.com') {
+          showAlert('seller-error', '網域不符！僅支援 tw.carousell.com 官方網域連結。');
+          return;
+        }
+        path = parsed.pathname;
+      } catch (e) {
+        showAlert('seller-error', '網址格式不正確，請確認後再試。');
+        return;
+      }
+    } else {
+      // 直接輸入帳號（移除開頭的 @ 或多餘斜線）
+      const cleanAccount = rawInput.replace(/^@/, '').replace(/^\/+|\/+$/g, '');
+      if (!/^[a-zA-Z0-9._-]+$/.test(cleanAccount)) {
+        showAlert('seller-error', '帳號格式僅支援英文字母、數字、底線與點（.）。');
+        return;
+      }
+      path = `u/${cleanAccount}`;
+    }
+
+    // 去除開頭斜線（例如 /u/myshop -> u/myshop）
+    path = path.replace(/^\/+/, '');
+    if (!path) {
+      showAlert('seller-error', '無法解析賣場路徑，請輸入完整賣場網址或帳號。');
+      return;
+    }
+
+    const code = CODE_PREFIX + encodeBase64Url(path);
+    const scriptText = `您好！歡迎直接前往我們的旋轉拍賣賣場看更多細節與優惠價：\n1. 請上網搜尋「蝦皮好幫手」\n2. 在首頁輸入專屬代碼：【${code}】\n即可一鍵安全跳轉至賣場私聊，謝謝！`;
+
+    document.getElementById('generated-code').textContent = code;
+    document.getElementById('generated-script').textContent = scriptText;
+    resultBox.style.display = 'block';
+  }
+
+  // 買家：解析代碼並跳轉
+  function handleBuyerRedirect() {
+    clearAlerts();
+    const rawCode = document.getElementById('buyer-code-input').value.trim();
+
+    if (!rawCode) {
+      showAlert('buyer-error', '請貼上賣家提供的查詢代碼！');
+      return;
+    }
+
+    // 自動過濾【】、空白與常見括號
+    const cleanedCode = rawCode.replace(/[\s【】\[\]()（）「」『』]/g, '');
+
+    if (!cleanedCode.startsWith(CODE_PREFIX)) {
+      showAlert('buyer-error', '代碼格式不正確，請確認代碼是否以 SHP- 開頭。');
+      return;
+    }
+
+    const payload = cleanedCode.slice(CODE_PREFIX.length);
+    if (!payload) {
+      showAlert('buyer-error', '代碼內容不完整，請重新複製貼上。');
+      return;
+    }
+
+    try {
+      const decodedPath = decodeBase64Url(payload);
+      // 嚴格白名單校驗：禁止夾帶協定或跨站字元
+      if (decodedPath.includes('://') || decodedPath.includes('..') || decodedPath.startsWith('//')) {
+        throw new Error('Unsafe path');
+      }
+
+      const normalizedPath = decodedPath.replace(/^\/+/, '');
+      const finalUrl = `${ALLOWED_ORIGIN}/${normalizedPath}`;
+      const checkUrl = new URL(finalUrl);
+
+      if (checkUrl.origin !== ALLOWED_ORIGIN) {
+        throw new Error('Origin mismatch');
+      }
+
+      showAlert('buyer-success', `驗證成功！正在為您前往旋轉拍賣賣場...<br>若未自動跳轉，請點擊：<a href="${checkUrl.href}" target="_blank" rel="noopener noreferrer" style="color:#1e7e34;font-weight:bold;">${checkUrl.href}</a>`);
+
+      setTimeout(() => {
+        window.open(checkUrl.href, '_blank', 'noopener,noreferrer');
+      }, 800);
+    } catch (e) {
+      showAlert('buyer-error', '代碼解析失敗或不符合安全規範，請確認代碼是否複製完整。');
+    }
+  }
+
+  // 一鍵複製功能
+  function copyText(type, btnElement) {
+    const targetId = type === 'code' ? 'generated-code' : 'generated-script';
+    const text = document.getElementById(targetId).textContent;
+
+    navigator.clipboard.writeText(text).then(() => {
+      const originalText = btnElement.textContent;
+      btnElement.textContent = '已複製！';
+      setTimeout(() => {
+        btnElement.textContent = originalText;
+      }, 1500);
+    }).catch(() => {
+      alert('複製失敗，請手動選取複製。');
+    });
+  }
+
+  // 支援按 Enter 鍵直接送出
+  document.getElementById('buyer-code-input').addEventListener('keypress', e => {
+    if (e.key === 'Enter') handleBuyerRedirect();
+  });
+  document.getElementById('seller-url-input').addEventListener('keypress', e => {
+    if (e.key === 'Enter') handleSellerGenerate();
+  });
+</script>
+
+</body>
+</html>
